@@ -243,6 +243,10 @@ svg text{font-family:inherit;font-weight:700}
 <div id="aviso" role="status"></div>
 <div class="b" role="button" tabindex="0" id="suena"></div>
 <script>
+/* si algo falla en este iPad, se muestra abajo para poder corregirlo */
+window.onerror=function(m,u,l){var e=document.getElementById('estado');if(e){e.className='mal';e.textContent='Error: '+m+' (línea '+l+'). Mándale una foto a Claude.';}};
+</script>
+<script>
 (function(){
 'use strict';
 var DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
@@ -732,7 +736,10 @@ function girar(caja,ms){
     if(m%5===0)s+='<text x="0" y="0" transform="translate('+x.toFixed(1)+' '+(y+29).toFixed(1)+') scale('+c.toFixed(2)+' 1)" text-anchor="middle" font-size="18" fill="#FFF3D6">'+m+'</text>';
     s+='<path d="M'+x.toFixed(1)+' '+(y+1).toFixed(1)+'v'+(m%5?5:9)+'" stroke="#FFF3D6" stroke-width="'+((m%5?1.4:2.4)*c).toFixed(2)+'"/>';
   }
-  caja.querySelector('.cinta').innerHTML=s;caja.querySelector('.cifra').textContent=reloj(ms);
+  var g=caja.querySelector('.cinta'),tmp=document.createElement('div');
+  tmp.innerHTML='<svg xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+  while(g.firstChild)g.removeChild(g.firstChild);
+  while(tmp.firstChild.firstChild)g.appendChild(tmp.firstChild.firstChild);caja.querySelector('.cifra').textContent=reloj(ms);
 }
 function verTimbre(){
   if(!TI.caja){
@@ -804,7 +811,7 @@ function prepararSonido(){
   if(TI.suena)return;
   try{
     if(!TI.audio){TI.audio=new Audio(campanilla());TI.audio.loop=true;}
-    var a=TI.audio,p=a.play();function parar(){if(!TI.suena){a.pause();try{a.currentTime=0;}catch(e){}}}
+    var a=TI.audio,p=a.play(),parar=function(){if(!TI.suena){a.pause();try{a.currentTime=0;}catch(e){}}};
     if(p&&p.then)p.then(function(){setTimeout(parar,60);},function(){});else setTimeout(parar,60);
   }catch(e){}
   try{var K=window.AudioContext||window.webkitAudioContext;if(K&&!TI.ctx)TI.ctx=new K();if(TI.ctx&&TI.ctx.resume)TI.ctx.resume();}catch(e){}
